@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Pin a notice - Corkboard{% endblock %}
+
+{% block content %}
+  <h1>Pin a notice</h1>
+  <form action="{{ url_for('new_notice') }}" method="post">
+    <div class="mb-3">
+      <label class="form-label" for="title">Title</label>
+      <input class="form-control" type="text" id="title" name="title"
+             value="{{ title }}" required maxlength="60">
+      {% if errors.title %}
+      <p class="text-danger">{{ errors.title }}</p>
+      {% endif %}
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="body">Body</label>
+      <textarea class="form-control" id="body" name="body" rows="3"
+                required maxlength="280">{{ body }}</textarea>
+      {% if errors.body %}
+      <p class="text-danger">{{ errors.body }}</p>
+      {% endif %}
+    </div>
+    <button class="btn btn-primary" type="submit">Pin it</button>
+  </form>
+{% endblock %}

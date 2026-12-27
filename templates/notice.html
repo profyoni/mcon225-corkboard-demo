@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}Notice {{ notice.id }} - Corkboard{% endblock %}
+
+{% block content %}
+  <h1>Notice {{ notice.id }}</h1>
+  <p>{% include "_notice.html" %}</p>
+  <p><a class="btn btn-primary" href="{{ url_for('home') }}">Back to the board</a></p>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}{{ error.code }} - Corkboard{% endblock %}
+
+{% block content %}
+  <h1>{{ error.code }} {{ error.name }}</h1>
+  <p class="alert alert-danger">{{ error.description }}</p>
+  <p><a class="btn btn-primary" href="{{ url_for('home') }}">Back to the board</a></p>
+{% endblock %}
