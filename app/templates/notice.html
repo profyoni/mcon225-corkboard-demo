@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Notice {{ notice.id }} - Corkboard{% endblock %}
+
+{% block content %}
+  <h1>Notice {{ notice.id }}</h1>
+  <p>{% include "_notice.html" %}</p>
+  {% if notice.tags %}
+  <p>
+    {% for tag in notice.tags %}
+    <a class="badge text-bg-secondary" href="{{ url_for('pages.tag_page', name=tag.name) }}">{{ tag.name }}</a>
+    {% endfor %}
+  </p>
+  {% endif %}
+  <p>
+    <a class="btn btn-primary" href="{{ url_for('pages.home') }}">Back to the board</a>
+    {% if current_user.is_authenticated and current_user.may_edit(notice) %}
+    <a class="btn btn-outline-primary" href="{{ url_for('pages.edit_notice', notice_id=notice.id) }}">Edit</a>
+    {% endif %}
+  </p>
+  {% if current_user.is_authenticated and current_user.may_remove(notice) %}
+  <form action="{{ url_for('pages.remove_notice', notice_id=notice.id) }}" method="post">
+    {{ delete_form.hidden_tag() }}
+    {{ delete_form.submit(class_="btn btn-outline-danger") }}
+  </form>
+  {% endif %}
+  <h2 class="h4 mt-4">Replies</h2>
+  <ul class="list-group mb-3" id="replies" data-url="{{ url_for('pages.list_replies', notice_id=notice.id) }}">
+    {% for reply in notice.replies %}
+    <li class="list-group-item"><strong>{{ reply.author }}</strong> {{ reply.body }}</li>
+    {% endfor %}
+  </ul>
+  <p id="replies-status" role="status">Replies: {{ notice.replies|length }}.</p>
+  <p><button class="btn btn-outline-secondary btn-sm" type="button" id="refresh" hidden>Look for new replies</button></p>
+  {% if current_user.is_authenticated %}
+  <form action="{{ url_for('pages.add_reply', notice_id=notice.id) }}" method="post" id="reply-form">
+    {{ reply_form.hidden_tag() }}
+    {% for message in reply_form.csrf_token.errors %}
+    <p class="alert alert-danger">{{ message }}</p>
+    {% endfor %}
+    <div class="mb-3">
+      {{ reply_form.body.label(class_="form-label") }}
+      {{ reply_form.body(class_="form-control", rows=2) }}
+      {% for message in reply_form.body.errors %}
+      <p class="text-danger">{{ message }}</p>
+      {% endfor %}
+    </div>
+    {{ reply_form.submit(class_="btn btn-secondary") }}
+  </form>
+  {% else %}
+  <p><a href="{{ url_for('auth.signin', next=request.path) }}">Sign in</a> to reply.</p>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='replies.js') }}"></script>
+{% endblock %}

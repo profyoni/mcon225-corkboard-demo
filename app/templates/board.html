@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Corkboard</h1>
+  <form class="mb-3" action="{{ url_for('pages.home') }}" method="get">
+    <label class="form-label" for="q">Search the titles</label>
+    <input class="form-control" type="text" id="q" name="q" value="{{ q }}">
+    <button class="btn btn-secondary mt-2" type="submit">Search</button>
+  </form>
+  {% if q %}
+  <p>Notices with <em>{{ q }}</em> in the title.</p>
+  {% endif %}
+  {% if page.items %}
+  <ul class="list-group">
+    {% for notice in page.items %}
+    <li class="list-group-item">
+      {% include "_notice.html" %}
+      <span class="badge text-bg-light">Replies: {{ notice.replies|length }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="mt-3">Showing {{ page.first }} to {{ page.last }} of {{ page.total }}.</p>
+  {% else %}
+  <p class="alert alert-warning">No notices to show.</p>
+  {% endif %}
+  {% if page.pages > 1 %}
+  <nav aria-label="Pages of the board">
+    <ul class="pagination">
+      {% if page.has_prev %}
+      <li class="page-item"><a class="page-link" href="{{ url_for('pages.home', q=q or None, page=page.prev_num) }}">Newer</a></li>
+      {% endif %}
+      <li class="page-item disabled"><span class="page-link">Page {{ page.page }} of {{ page.pages }}</span></li>
+      {% if page.has_next %}
+      <li class="page-item"><a class="page-link" href="{{ url_for('pages.home', q=q or None, page=page.next_num) }}">Older</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+{% endblock %}

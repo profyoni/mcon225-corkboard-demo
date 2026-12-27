@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %}About - Corkboard{% endblock %}
+
+{% block content %}
+  <h1>About Corkboard</h1>
+  <p>A board for campus notices.</p>
+  <p>It holds {{ total }} notices today.</p>
+  <p>Writing a program that reads the board? See <a href="{{ url_for('pages.developers') }}">the page for developers</a>.</p>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}{{ heading }} - Corkboard{% endblock %}
+
+{% block content %}
+  <h1>{{ heading }}</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {% for message in form.csrf_token.errors %}
+    <p class="alert alert-danger">{{ message }}</p>
+    {% endfor %}
+    <div class="mb-3">
+      {{ form.title.label(class_="form-label") }}
+      {{ form.title(class_="form-control") }}
+      {% for message in form.title.errors %}
+      <p class="text-danger">{{ message }}</p>
+      {% endfor %}
+    </div>
+    <div class="mb-3">
+      {{ form.body.label(class_="form-label") }}
+      {{ form.body(class_="form-control", rows=3) }}
+      {% for message in form.body.errors %}
+      <p class="text-danger">{{ message }}</p>
+      {% endfor %}
+    </div>
+    {{ form.submit(class_="btn btn-primary", value=button) }}
+  </form>
+{% endblock %}

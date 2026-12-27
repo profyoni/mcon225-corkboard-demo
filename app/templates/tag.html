@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Tag {{ tag.name }} - Corkboard{% endblock %}
+
+{% block content %}
+  <h1>Notices tagged {{ tag.name }}</h1>
+  {% if tag.notices %}
+  <ul class="list-group mb-3">
+    {% for notice in tag.notices %}
+    <li class="list-group-item">{% include "_notice.html" %}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="alert alert-warning">No notices have this tag.</p>
+  {% endif %}
+  <p><a class="btn btn-primary" href="{{ url_for('pages.home') }}">Back to the board</a></p>
+{% endblock %}

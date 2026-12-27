@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}For developers - Corkboard{% endblock %}
+
+{% block content %}
+  <h1>For developers</h1>
+  <p>Corkboard has an API for programs. This is version 1. Every address below starts with
+    <code>{{ url_for('api.list_notices', _external=True) }}</code>, and every answer is JSON.</p>
+
+  <h2>Reading needs no token</h2>
+  <table class="table">
+    <thead>
+      <tr><th scope="col">Request</th><th scope="col">What you get</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>GET /notices</code></td><td>the newest twenty notices, as <code>items</code>, with <code>page</code>, <code>pages</code>, <code>total</code> and the address of the <code>next</code> page</td></tr>
+      <tr><td><code>GET /notices?q=bike&amp;page=2&amp;per_page=10</code></td><td>a search in the titles; another page; up to 50 on a page</td></tr>
+      <tr><td><code>GET /notices/3</code></td><td>one notice: <code>id</code>, <code>title</code>, <code>body</code>, <code>author</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Writing needs a token</h2>
+  <p>Ask the people who run this board for a token. Send it with every request that changes something:</p>
+  <pre><code>Authorization: Bearer your-token</code></pre>
+  <table class="table">
+    <thead>
+      <tr><th scope="col">Request</th><th scope="col">Body</th><th scope="col">What you get</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>POST /notices</code></td><td><code>{"title": "...", "body": "..."}</code></td><td>201 and the new notice, pinned in your name</td></tr>
+      <tr><td><code>PUT /notices/3</code></td><td><code>{"title": "...", "body": "..."}</code></td><td>200 and the changed notice, if it is yours</td></tr>
+      <tr><td><code>DELETE /notices/3</code></td><td>none</td><td>204 and no body, if it is yours</td></tr>
+    </tbody>
+  </table>
+
+  <h2>When something is wrong</h2>
+  <p>The status code says what kind of thing went wrong, and the body is <code>{"error": "a sentence"}</code>.</p>
+  <table class="table">
+    <thead>
+      <tr><th scope="col">Status</th><th scope="col">Meaning</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>400</td><td>the body is not a notice; <code>fields</code> says which field and why</td></tr>
+      <tr><td>401</td><td>no token, or a token that is not valid</td></tr>
+      <tr><td>403</td><td>the token is good, and the notice is not yours</td></tr>
+      <tr><td>404</td><td>no such notice, or no such page</td></tr>
+    </tbody>
+  </table>
+{% endblock %}

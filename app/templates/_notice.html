@@ -1,0 +1,7 @@
+<a href="{{ url_for('pages.notice_page', notice_id=notice.id) }}"><strong>{{ notice.title }}</strong></a>
+{{ notice.body }}
+{% if notice.user %}
+<small class="text-muted">pinned by <a href="{{ url_for('pages.user_page', username=notice.user.username) }}">{{ notice.user.username }}</a></small>
+{% else %}
+<small class="text-muted">pinned by {{ notice.author }}</small>
+{% endif %}
