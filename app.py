@@ -1,8 +1,14 @@
+import os
 import time
 
-from flask import Flask, abort, g, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
+from flask_wtf import FlaskForm
+from wtforms import StringField, SubmitField, TextAreaField
+from wtforms.validators import DataRequired, Length
 
 app = Flask(__name__)
+app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 NOTICES = [
     {"id": 1, "title": "Chess club", "body": "Tuesdays at 5:00 in room 214."},
@@ -25,7 +31,9 @@ def next_id():
 
 
 def is_notice(data):
-    return isinstance(data, dict) and "title" in data and "body" in data
+    if not isinstance(data, dict):
+        return False
+    return isinstance(data.get("title"), str) and isinstance(data.get("body"), str)
 
 
 def search(q):
@@ -38,23 +46,36 @@ def search(q):
     return found
 
 
-def check_notice(title, body):
-    errors = {}
-    if not isinstance(title, str) or title.strip() == "":
-        errors["title"] = "A notice needs a title."
-    elif len(title) > 60:
-        errors["title"] = "A title can have 60 characters at most."
-    if not isinstance(body, str) or body.strip() == "":
-        errors["body"] = "A notice needs a body."
-    elif len(body) > 280:
-        errors["body"] = "A body can have 280 characters at most."
-    return errors
-
-
 def pin(title, body):
     notice = {"id": next_id(), "title": title.strip(), "body": body.strip()}
     NOTICES.append(notice)
     return notice
+
+
+def visitor():
+    name = session.get("name", "")
+    if name == "":
+        return "stranger"
+    return name
+
+
+class NoticeForm(FlaskForm):
+    title = StringField("Title", validators=[
+        DataRequired(message="A notice needs a title."),
+        Length(max=60, message="A title can have 60 characters at most."),
+    ])
+    body = TextAreaField("Body", validators=[
+        DataRequired(message="A notice needs a body."),
+        Length(max=280, message="A body can have 280 characters at most."),
+    ])
+    submit = SubmitField("Pin it")
+
+
+class NameForm(FlaskForm):
+    name = StringField("Name", validators=[
+        Length(max=40, message="A name can have 40 characters at most."),
+    ])
+    submit = SubmitField("Remember me")
 
 
 def not_found(notice_id):
@@ -94,17 +115,28 @@ def about():
     return render_template("about.html", total=len(NOTICES))
 
 
+@app.route("/name", methods=["GET", "POST"])
+def your_name():
+    form = NameForm()
+    if form.validate_on_submit():
+        session["name"] = form.name.data.strip()
+        return redirect(url_for("home"))
+    if request.method == "POST":
+        return render_template("name.html", form=form), 400
+    form.name.data = session.get("name", "")
+    return render_template("name.html", form=form)
+
+
 @app.route("/notices/new", methods=["GET", "POST"])
 def new_notice():
-    if request.method == "GET":
-        return render_template("new_notice.html", title="", body="", errors={})
-    title = request.form.get("title", "")
-    body = request.form.get("body", "")
-    errors = check_notice(title, body)
-    if errors:
-        return render_template("new_notice.html", title=title, body=body, errors=errors), 400
-    notice = pin(title, body)
-    return redirect(url_for("notice_page", notice_id=notice["id"]))
+    form = NoticeForm()
+    if form.validate_on_submit():
+        notice = pin(form.title.data, form.body.data)
+        flash("Thank you, " + visitor() + ". Your notice is pinned.")
+        return redirect(url_for("notice_page", notice_id=notice["id"]))
+    if request.method == "POST":
+        return render_template("new_notice.html", form=form), 400
+    return render_template("new_notice.html", form=form)
 
 
 @app.route("/notices/<int:notice_id>")
@@ -125,10 +157,10 @@ def add_notice():
     data = request.get_json()
     if not is_notice(data):
         return {"error": "A notice needs a title and a body."}, 400
-    errors = check_notice(data["title"], data["body"])
-    if errors:
-        return {"error": "The notice was not accepted.", "fields": errors}, 400
-    notice = pin(data["title"], data["body"])
+    form = NoticeForm(meta={"csrf": False})
+    if not form.validate():
+        return {"error": "The notice was not accepted.", "fields": form.errors}, 400
+    notice = pin(form.title.data, form.body.data)
     return notice, 201, {"Location": url_for("show_notice", notice_id=notice["id"])}
 
 

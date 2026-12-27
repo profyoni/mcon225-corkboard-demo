@@ -5,22 +5,24 @@
 {% block content %}
   <h1>Pin a notice</h1>
   <form action="{{ url_for('new_notice') }}" method="post">
+    {{ form.hidden_tag() }}
+    {% for message in form.csrf_token.errors %}
+    <p class="alert alert-danger">{{ message }}</p>
+    {% endfor %}
     <div class="mb-3">
-      <label class="form-label" for="title">Title</label>
-      <input class="form-control" type="text" id="title" name="title"
-             value="{{ title }}" required maxlength="60">
-      {% if errors.title %}
-      <p class="text-danger">{{ errors.title }}</p>
-      {% endif %}
+      {{ form.title.label(class_="form-label") }}
+      {{ form.title(class_="form-control") }}
+      {% for message in form.title.errors %}
+      <p class="text-danger">{{ message }}</p>
+      {% endfor %}
     </div>
     <div class="mb-3">
-      <label class="form-label" for="body">Body</label>
-      <textarea class="form-control" id="body" name="body" rows="3"
-                required maxlength="280">{{ body }}</textarea>
-      {% if errors.body %}
-      <p class="text-danger">{{ errors.body }}</p>
-      {% endif %}
+      {{ form.body.label(class_="form-label") }}
+      {{ form.body(class_="form-control", rows=3) }}
+      {% for message in form.body.errors %}
+      <p class="text-danger">{{ message }}</p>
+      {% endfor %}
     </div>
-    <button class="btn btn-primary" type="submit">Pin it</button>
+    {{ form.submit(class_="btn btn-primary") }}
   </form>
 {% endblock %}

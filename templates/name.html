@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Your name - Corkboard{% endblock %}
+
+{% block content %}
+  <h1>Your name</h1>
+  <form action="{{ url_for('your_name') }}" method="post">
+    {{ form.hidden_tag() }}
+    {% for message in form.csrf_token.errors %}
+    <p class="alert alert-danger">{{ message }}</p>
+    {% endfor %}
+    <div class="mb-3">
+      {{ form.name.label(class_="form-label") }}
+      {{ form.name(class_="form-control") }}
+      {% for message in form.name.errors %}
+      <p class="text-danger">{{ message }}</p>
+      {% endfor %}
+    </div>
+    {{ form.submit(class_="btn btn-primary") }}
+  </form>
+{% endblock %}
