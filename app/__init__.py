@@ -18,8 +18,8 @@ def create_app(config=Config):
     migrate.init_app(app, db)
     login.init_app(app)
     limiter.init_app(app)
-    if app.config.get("PROXIES"):
-        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=app.config["PROXIES"], x_proto=app.config["PROXIES"])
+    if app.config.get("PROXY_X_FOR"):
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=app.config["PROXY_X_FOR"], x_proto=app.config["PROXY_X_PROTO"])
     app.register_blueprint(pages_bp)
     limiter.limit("60 per minute", error_message="Too many requests. This API answers 60 a minute for each address.")(api_bp)
     app.register_blueprint(api_bp, url_prefix="/api/v1")

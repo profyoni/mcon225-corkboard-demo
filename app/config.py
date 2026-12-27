@@ -15,4 +15,5 @@ class TestConfig(Config):
 
 class ProdConfig(Config):
     SESSION_COOKIE_SECURE = True
-    PROXIES = 1
+    PROXY_X_FOR = 3
+    PROXY_X_PROTO = 1
